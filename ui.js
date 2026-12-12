@@ -1,6 +1,7 @@
 const get = selector => document.querySelector(selector)
 const fg = get('#fg'), bg = get('#bg')
 function update() {
+  get("#copyStatus").textContent = ""
   const ratio = contrast(fg.value, bg.value)
   get('article').style.color = fg.value
   get('article').style.backgroundColor = bg.value
@@ -33,4 +34,24 @@ get('#save').onclick = () => {
   link.click()
   setTimeout(() => URL.revokeObjectURL(link.href),1000)
 }
-update()
+
+function fromURL() {
+  const pair = parsePalette(location.hash)
+  if (pair) {
+    fg.value = pair[0]
+    bg.value = pair[1]
+  }
+  update()
+}
+window.addEventListener('hashchange',fromURL)
+get('#share').onclick = async () => {
+  const url = new URL(location.href)
+  url.hash = fg.value.slice(1) + '-' + bg.value.slice(1)
+  try {
+    await navigator.clipboard.writeText(url.href)
+    get('#copyStatus').textContent = 'Link copied'
+  } catch {
+    window.prompt('Copy this palette link',url.href)
+  }
+}
+fromURL()

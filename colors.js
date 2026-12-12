@@ -12,3 +12,9 @@ function contrast(text, background) {
 }
 
 if (typeof module !== 'undefined') module.exports = contrast
+
+function parsePalette(hash) {
+  const pair = /^#([a-f0-9]{6})-([a-f0-9]{6})$/i.exec(hash)
+  return pair ? pair.slice(1).map(s => '#' + s.toLowerCase()) : null
+}
+if (typeof module !== 'undefined') module.exports.parsePalette = parsePalette
